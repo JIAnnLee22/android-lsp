@@ -1,0 +1,4 @@
+<resources>
+    <string name="welcome">Welcome (debug)</string>
+    <string name="debug_only">Debug only</string>
+</resources>
