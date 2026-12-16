@@ -1,0 +1,54 @@
+dependencies {
+    implementation project(':model')
+    implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.3.21'
+}
+
+def sample = rootProject.layout.projectDirectory.dir('samples/kotlin')
+sourceSets {
+    validation {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    validationImplementation.extendsFrom implementation
+    validationRuntimeOnly.extendsFrom runtimeOnly
+}
+
+def compileSampleJar = tasks.register('compileSampleJar', JavaCompile) {
+    source = fileTree(sample.dir('java')) { include '**/*.java' }
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('sample-library/classes')
+    options.release = 17
+}
+
+def sampleJar = tasks.register('sampleJar', Jar) {
+    from compileSampleJar
+    archiveFileName = 'external-library.jar'
+    destinationDirectory = layout.buildDirectory.dir('sample-library')
+}
+
+def configureValidation = { JavaExec task ->
+    task.dependsOn sampleJar
+    task.classpath = sourceSets.validation.runtimeClasspath
+    task.mainClass = 'dev.androidlsp.SemanticValidationKt'
+    task.maxHeapSize = '768m'
+    task.args sample.asFile.absolutePath, sampleJar.flatMap { it.archiveFile }.get().asFile.absolutePath
+}
+
+def validate = tasks.register('validateSemantics', JavaExec) {
+    configureValidation(delegate)
+    args 'validate'
+}
+tasks.named('check') { dependsOn validate }
+
+['fresh', 'reused'].each { mode ->
+    tasks.register("benchmarkSemantics${mode.capitalize()}", JavaExec) {
+        configureValidation(delegate)
+        def report = layout.buildDirectory.file("semantic-benchmarks/${mode}.csv")
+        args mode, providers.gradleProperty('semanticIterations').getOrElse('200'), report.get().asFile.absolutePath
+        outputs.file report
+        outputs.upToDateWhen { false }
+    }
+}
+tasks.named('benchmarkSemanticsReused') { mustRunAfter tasks.named('benchmarkSemanticsFresh') }
