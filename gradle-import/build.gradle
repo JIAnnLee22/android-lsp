@@ -1,0 +1,18 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':model')
+    implementation 'org.gradle:gradle-tooling-api:9.1.0'
+    implementation 'com.android.tools.build:builder-model:9.0.1'
+}
+
+application {
+    mainClass = 'dev.androidlsp.ImportCliKt'
+}
+
+tasks.named('run', JavaExec) {
+    // The CLI's relative arguments, like --root samples/android, are repo-relative.
+    workingDir = rootProject.projectDir
+}
