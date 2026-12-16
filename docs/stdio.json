@@ -1,0 +1,227 @@
+{
+  "suite": "all",
+  "ok": true,
+  "failure": null,
+  "samples": [
+    {
+      "operation": "initialize",
+      "ms": 415.953,
+      "outcome": "ok"
+    },
+    {
+      "operation": "launch to initialized",
+      "ms": 439.359,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 47.162,
+      "outcome": "ok"
+    },
+    {
+      "operation": "workspace/executeCommand",
+      "ms": 2.075,
+      "outcome": "ok"
+    },
+    {
+      "operation": "workspace/executeCommand",
+      "ms": 4.169,
+      "outcome": "ok"
+    },
+    {
+      "operation": "workspace/executeCommand",
+      "ms": 0.392,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 2.228,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 1884.86,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: Int receiver invalidates length",
+      "ms": 296.909,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 58.856,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: String receiver clears errors",
+      "ms": 175.45,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 23.39,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 2.873,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.83,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 1.298,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.682,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome removed",
+      "ms": 226.955,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome removed",
+      "ms": 227.152,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 0.527,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.511,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 0.414,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.488,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome restored",
+      "ms": 158.076,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome restored",
+      "ms": 158.163,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 0.541,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.442,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 0.38,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.354,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome removed",
+      "ms": 218.243,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome removed",
+      "ms": 218.37,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome restored",
+      "ms": 150.27,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: welcome restored",
+      "ms": 150.427,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 0.714,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.487,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 0.52,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.643,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: rapid edits publish newest diagnostics",
+      "ms": 104.377,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 1.645,
+      "outcome": "ok"
+    },
+    {
+      "operation": "diagnostics: reopened document produces fresh diagnostics",
+      "ms": 101.898,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 2.547,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/definition",
+      "ms": 1.464,
+      "outcome": "ok"
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 2.661,
+      "outcome": -32800
+    },
+    {
+      "operation": "textDocument/completion",
+      "ms": 0.542,
+      "outcome": "ok"
+    },
+    {
+      "operation": "shutdown",
+      "ms": 10.932,
+      "outcome": "ok"
+    }
+  ]
+}
