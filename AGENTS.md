@@ -9,6 +9,12 @@
 - 功能表写清用户操作、可观察结果、验证范围和证据链接。区分静态快照、独立 stdio 客户端与实际编辑器验证，不把计划或局部验证写成完整支持。待办用 Markdown 复选框，按优先级列出可验收结果；通过验收后同步勾选或移入功能表。详细日志与性能数据放在模块文档或 `docs/`，不要把首页写成提交日志。
 - **优先支持 Neovim 内置 LSP 客户端**，保持通用 stdio LSP 接口。编辑器相关功能优先提供不依赖插件的 Neovim 配置与复现步骤，注明实测版本、范围和未验证项。提交前核对双语内容、相对链接、锚点和受影响的示例命令。
 
+## NixOS 开发环境
+
+- **NixOS 适配统一使用仓库根目录的 `flake.nix`**，提交 `flake.lock` 锁定输入。通过 `nix develop` 提供 JDK、Python 和 Neovim，沿用仓库的 Gradle Wrapper，不要求全局安装 Gradle。
+- 新增或变更构建、运行、验证所需的工具时，同步检查并按需更新 Flake 和双语 README。不要硬编码 `/nix/store` 路径或个人目录。Android SDK 由用户通过 `ANDROID_HOME` 提供，不随服务分发；基础构建和静态模式不得依赖 SDK。
+- 交付 Flake 或修改其工具链时，在 NixOS 上运行 `nix flake check`，并在 `nix develop` 环境中验证无 SDK 构建、stdio 验收和 Neovim 样例连接。记录实测范围，未通过前不得将适配标为已完成。
+
 ## 阶段交付：必须提交并推送
 
 - 远端 `origin`：`git@github.com:JIAnnLee22/android-lsp.git`，默认交付分支 `main`。

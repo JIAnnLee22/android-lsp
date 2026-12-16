@@ -28,6 +28,7 @@ Android LSP 是一个本地语言服务器，优先支持 **Neovim 内置 LSP �
 - [ ] **A08 · XML**：在真实 Android 工程中删除字符串资源再撤销，全程不保存，确认补全和跳转无需重启即可更新。
 - [ ] **A09 · Kotlin ↔ XML**：验证跨文件修改后的诊断出现与清除，减少未支持资源类型造成的误报。
 - [ ] **A10 · Neovim 优先**：在内置 LSP 客户端回放并记录补全、跳转、诊断和变体切换，覆盖断网与同步失败，测量编辑延迟和内存。
+- [ ] **NixOS**：用 `flake.nix` 和 `flake.lock` 固定开发环境，在 `nix develop` 中验证无 SDK 构建、stdio 验收和 Neovim 样例连接。
 - [ ] **后续**：评估增量 Kotlin 分析，再扩展到多模块、Java 源码和其他编辑器。详见[开发路线](android-lsp-architecture.md)。
 
 ## English
@@ -56,6 +57,7 @@ Android LSP is a local language server built first for **Neovim’s built-in LSP
 - [ ] **A08 · XML**: Delete and restore unsaved string resources in a real Android project. Verify that completion and navigation update without a restart.
 - [ ] **A09 · Kotlin ↔ XML**: Check that diagnostics appear and clear after cross-file edits. Reduce false positives for unsupported resource types.
 - [ ] **A10 · Neovim first**: Replay and record completion, navigation, diagnostics and variant switches in the built-in client. Cover offline use and sync failures, and measure edit latency and memory.
+- [ ] **NixOS**: Pin the development environment with `flake.nix` and `flake.lock`. Verify the SDK-free build, stdio checks and Neovim sample connection in `nix develop`.
 - [ ] **Later**: Evaluate incremental Kotlin analysis, then expand to multiple modules, Java sources and other editors. See the [development plan](android-lsp-architecture.md).
 
 ## Neovim
