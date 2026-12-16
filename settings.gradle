@@ -1,0 +1,10 @@
+pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        google { content { includeGroupByRegex 'com\\.android.*' } }
+        maven { url = 'https://repo.gradle.org/gradle/libs-releases'; content { includeGroup 'org.gradle' } }
+    }
+}
+rootProject.name = 'android-lsp'
+include 'model', 'kotlin-engine', 'gradle-import', 'resources', 'server'
