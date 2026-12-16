@@ -1,0 +1,38 @@
+apply plugin: 'application'
+
+application {
+    mainClass = 'dev.androidlsp.MainKt'
+    applicationName = 'android-lsp'
+}
+
+dependencies {
+    implementation project(':model')
+    implementation project(':gradle-import')
+    implementation project(':kotlin-engine')
+    implementation project(':resources')
+    implementation 'org.eclipse.lsp4j:org.eclipse.lsp4j:0.24.0'
+    implementation 'com.google.code.gson:gson:2.13.2'
+}
+
+distributions.main.contents {
+    from rootProject.files('LICENSE', 'NOTICE', 'docs/dependencies.md')
+}
+
+def validation = sourceSets.create('validation')
+kotlin.target.compilations.named('validation') {
+    associateWith(kotlin.target.compilations.getByName('main'))
+}
+def fixtures = tasks.register('compileProjectionFixtures', JavaCompile) {
+    source = fileTree('src/validation/fixtures') { include '**/*.java' }
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('projection-fixtures')
+    options.release = 17
+}
+def validateProjection = tasks.register('validateProjection', JavaExec) {
+    dependsOn fixtures, tasks.named(validation.classesTaskName)
+    classpath = validation.runtimeClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'dev.androidlsp.ProjectionValidationKt'
+    maxHeapSize = '768m'
+    args fixtures.flatMap { it.destinationDirectory }.get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn validateProjection }
