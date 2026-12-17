@@ -1,6 +1,6 @@
 package dev.androidlsp
 
-internal data class KotlinUse(val name: String, val span: Span, private val dotEnd: Int, val closed: Boolean) {
+internal data class KotlinUse(val type: String, val name: String, val span: Span, private val dotEnd: Int, val closed: Boolean) {
     fun editAt(text: String, offset: Int): Span? = when {
         offset >= span.start && offset <= span.end -> span
         offset in dotEnd until span.start && (dotEnd until offset).all { text[it] == ' ' || text[it] == '\t' } ->
@@ -82,7 +82,8 @@ internal class KotlinResourceSyntax(private val text: String, java: Boolean = fa
         val owner = "$namespace.R"
         return buildList {
             for (i in 2 until tokens.lastIndex) {
-                if (tokens[i].name != "string" || header[i] || tokens[i + 1].symbol != "." || tokens[i - 1].symbol != ".") continue
+                val type = tokens[i].name ?: continue
+                if (type !in resourceTypes || header[i] || tokens[i + 1].symbol != "." || tokens[i - 1].symbol != ".") continue
                 var head = i - 2
                 if (tokens[head].name == null) continue
                 while (head >= 2 && tokens[head - 1].symbol == "." && tokens[head - 2].name != null && !header[head - 2]) {
@@ -103,11 +104,11 @@ internal class KotlinResourceSyntax(private val text: String, java: Boolean = fa
                 val member = tokens.getOrNull(i + 2)?.takeIf { it.name != null || it.symbol.startsWith('`') }
                 if (member != null) {
                     val name = member.name ?: member.symbol.removePrefix("`")
-                    add(KotlinUse(name, member.span, dotEnd, member.name != null))
+                    add(KotlinUse(type, name, member.span, dotEnd, member.name != null))
                 } else {
                     var end = dotEnd
                     while (text.getOrNull(end) == ' ' || text.getOrNull(end) == '\t') end++
-                    add(KotlinUse("", Span(end, end), dotEnd, false))
+                    add(KotlinUse(type, "", Span(end, end), dotEnd, false))
                 }
             }
         }

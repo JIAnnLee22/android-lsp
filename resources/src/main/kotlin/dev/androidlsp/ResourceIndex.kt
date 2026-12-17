@@ -2,13 +2,13 @@ package dev.androidlsp
 
 import java.nio.file.Path
 
-/** Resource queries and analysis-only R.string for one selected compilation and immutable text snapshot. */
+/** Resource queries and analysis-only R for one selected compilation and immutable text snapshot. */
 class ResourceIndex(snapshot: Snapshot) {
     private val files = snapshot.files.toMap()
     private val paths = files.keys.associateBy(Path::normalize)
     private val model = snapshot.model
     private val namespace = model.namespace?.takeIf { it != "android" && packageNamePattern.matches(it) }
-    private val strings = StringResources(model.resources, files)
+    private val table = ResourceTable(model.resources, files)
     private val sourceRoots = model.sources.map(Path::normalize)
     private val sources = files.mapNotNull { (path, text) ->
         val extension = path.fileName?.toString()?.substringAfterLast('.')
@@ -21,8 +21,8 @@ class ResourceIndex(snapshot: Snapshot) {
         sources.flatMap { it.topLevelNames }.toSet()
     }
     private val owner = namespace?.takeUnless { "R" in packageSymbols[it].orEmpty() }
-    private val r = StringProjection(owner, strings, paths.keys)
-    private val xmlUses = strings.documents.mapValues { (_, document) ->
+    private val r = ResourceProjection(owner, table, paths.keys)
+    private val xmlUses = table.documents.mapValues { (_, document) ->
         document.uses.filter { it.namespace == null || it.namespace == namespace }
     }
     private val kotlinUses = if (owner == null) emptyMap() else sources.filterKeys { it.toString().endsWith(".kt") }
@@ -39,19 +39,23 @@ class ResourceIndex(snapshot: Snapshot) {
 
     // The model does not distinguish boot/project/AAR dependencies, or specify R transitivity.
     // Nonempty classpaths may contain invisible resource contributors. Never infer missing from them.
-    private val canReportMissing = namespace != null && model.issues.isEmpty() && model.classpath.isEmpty() && strings.complete
+    private val canReportMissing = namespace != null && model.issues.isEmpty() && model.classpath.isEmpty() && table.complete
 
     val diagnostics: Map<Path, List<Issue>> = buildMap {
-        putAll(strings.issues)
+        putAll(table.issues)
         if (canReportMissing) {
             for ((path, uses) in xmlUses) {
-                if (strings.documents[path]?.complete != true) continue
-                val missing = uses.filter { it.closed && resourceName.matches(it.name) && it.name !in strings.names }
+                if (table.documents[path]?.complete != true) continue
+                val missing = uses.filter {
+                    it.type == "string" && it.closed && resourceName.matches(it.name) && it.name !in table.names["string"].orEmpty()
+                }
                     .map { missing(it.span, it.name) }
                 if (missing.isNotEmpty()) put(path, (get(path).orEmpty() + missing).sortedBy { it.span.start })
             }
             for ((path, uses) in kotlinUses) {
-                val missing = uses.filter { it.closed && fieldNamePattern.matches(it.name) && !r.knownField(it.name) }
+                val missing = uses.filter {
+                    it.type == "string" && it.closed && fieldNamePattern.matches(it.name) && !r.knownField(it.type, it.name)
+                }
                     .map { missing(it.span, it.name) }
                 if (missing.isNotEmpty()) put(path, missing)
             }
@@ -68,35 +72,36 @@ class ResourceIndex(snapshot: Snapshot) {
         val xml = xmlUses[key]?.firstOrNull { offset in it.span.start..it.span.end }
         if (xml != null) {
             val prefix = text.substring(xml.span.start, offset)
-            val candidates = strings.names.asSequence().filter { it.key.startsWith(prefix) }.map { (name, variants) ->
+            val names = table.names[xml.type].orEmpty()
+            val candidates = names.asSequence().filter { it.key.startsWith(prefix) }.map { (name, variants) ->
                 Candidate(name, detail(variants), xml.span)
             }.toList()
-            return answer(strings.names[xml.name].orEmpty(), candidates)
+            return answer(names[xml.name].orEmpty(), candidates)
         }
         for (kotlin in kotlinUses[key].orEmpty()) {
             val edit = kotlin.editAt(text, offset) ?: continue
             val prefix = text.substring(edit.start, minOf(edit.end, offset).coerceAtLeast(edit.start))
                 .removePrefix("`").removeSuffix("`")
-            val candidates = r.fields.asSequence().filter { it.key.startsWith(prefix) }.map { (name, variants) ->
+            val fields = r.fields[kotlin.type].orEmpty()
+            val candidates = fields.asSequence().filter { it.key.startsWith(prefix) }.map { (name, variants) ->
                 Candidate(kotlinSpelling(name), detail(variants), edit)
             }.toList()
-            val definitions = if (kotlin.closed) r.fields[kotlin.name].orEmpty() else emptyList()
+            val definitions = if (kotlin.closed) fields[kotlin.name].orEmpty() else emptyList()
             return answer(definitions, candidates)
         }
         return null
     }
 
-    private fun answer(declarations: List<StringDeclaration>, candidates: List<Candidate> = emptyList()) = Answer(
+    private fun answer(declarations: List<ResourceDeclaration>, candidates: List<Candidate> = emptyList()) = Answer(
         candidates = candidates,
         definitions = declarations.map { it.target },
         hover = declarations.takeIf { it.isNotEmpty() }?.joinToString("\n") {
-            val value = it.xml.valueSpan?.let { span -> it.text.substring(span.start, span.end).trim() }
-            "string/${it.xml.name} [${it.configuration}]" + if (value.isNullOrEmpty()) "" else ": $value"
+            "${it.type}/${it.name} [${it.configuration}]" + if (it.value.isNullOrEmpty()) "" else ": ${it.value}"
         },
     )
 
-    private fun detail(variants: List<StringDeclaration>) =
-        "string/${variants.first().xml.name} (${variants.map { it.configuration }.distinct().joinToString()})"
+    private fun detail(variants: List<ResourceDeclaration>) =
+        "${variants.first().type}/${variants.first().name} (${variants.map { it.configuration }.distinct().joinToString()})"
 
     private fun missing(span: Span, name: String) = Issue(span, "resource.missing-string", "Unknown string resource '$name'")
 

@@ -3,11 +3,12 @@ package dev.androidlsp
 internal val resourceName = Regex("[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*")
 
 internal data class XmlString(val name: String, val nameSpan: Span, val valueSpan: Span?)
-internal data class XmlUse(val namespace: String?, val name: String, val span: Span, val closed: Boolean)
+internal data class XmlUse(val namespace: String?, val type: String, val name: String, val span: Span, val closed: Boolean)
 
 /** A range scanner, not a validating XML parser. No entity resolution, I/O or DOM offsets. */
 internal class ResourceXml(private val text: String, private val isValues: Boolean) {
     val strings: List<XmlString> get() = declarations
+    val ids = mutableListOf<Pair<String, Span>>()
     val uses: List<XmlUse> get() = references
     var complete: Boolean = true
         private set
@@ -123,6 +124,11 @@ internal class ResourceXml(private val text: String, private val isValues: Boole
                 null
             } else value to span
         } else null
+        if (isValues && tag == "item" && stack.size == 1 && attributes["type"]?.let(::decode) == "id") {
+            attributes["name"]?.let { span ->
+                decode(span)?.takeIf(resourceName::matches)?.let { ids += it to span }
+            }
+        }
         if (isValues && tag == "item" && attributes["type"]?.let(::decode) == null) complete = false
         val element = Element(tag, pos, resource)
         if (selfClosing) element.save(Span(pos - 2, pos - 2)) else stack += element
@@ -148,10 +154,14 @@ internal class ResourceXml(private val text: String, private val isValues: Boole
         var last = end
         while (first < last && text[first].isWhitespace()) first++
         while (last > first && text[last - 1].isWhitespace()) last--
-        if (last - first < 8 || text[first] != '@') return
-        val match = stringUse.matchEntire(text.subSequence(first, last)) ?: return
-        val name = match.groupValues[2]
-        references += XmlUse(match.groups[1]?.value, name, Span(last - name.length, last), closed)
+        if (last - first < 4 || text[first] != '@') return
+        val match = resourceUse.matchEntire(text.subSequence(first, last)) ?: return
+        val type = match.groupValues[2]
+        val name = match.groupValues[3]
+        val span = Span(last - name.length, last)
+        if (type == "+id") {
+            if (closed && match.groups[1] == null && resourceName.matches(name)) ids += name to span
+        } else references += XmlUse(match.groups[1]?.value, type, name, span, closed)
     }
 
     /** Decode only XML's predefined and numeric entities; never expand a declared entity. */
@@ -228,6 +238,6 @@ internal class ResourceXml(private val text: String, private val isValues: Boole
     private fun at(c: Char): Boolean = text.getOrNull(pos) == c
 
     private companion object {
-        val stringUse = Regex("@(?:([A-Za-z_][A-Za-z0-9_.]*):)?string/([A-Za-z0-9_.]*)")
+        val resourceUse = Regex("@(?:([A-Za-z_][A-Za-z0-9_.]*):)?(string|drawable|layout|[+]?id)/([A-Za-z0-9_.]*)")
     }
 }

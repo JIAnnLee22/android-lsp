@@ -20,8 +20,9 @@ Android LSP 是一个本地语言服务器，优先支持 **Neovim 内置 LSP �
 | Android XML | 从 Kotlin 的 `R.string.welcome` 或布局的 `@string/welcome` 补全、跳转到 XML 声明。未保存的资源改名、撤销和关闭会更新结果。 | 静态工程的 stdio 回放；[旧 R 二进制过滤](server/src/validation/README.md)仅做了快照验证 |
 | Android 工程 | 从已信任工程导入 SDK、类路径和源集，切换变体后区分默认值、debug 覆盖和中文翻译。 | [真实 Gradle 模型](gradle-import/README.md)和[顺序切换实测](docs/m0.md) |
 | 编辑器同步 | 通过 stdio 接收 UTF-16 增量编辑，推送带版本的诊断，关闭未保存文档后恢复磁盘内容。 | 独立 LSP 客户端，不等同于完整的 Neovim 验收 |
+| 资源文件与 ID | 补全和跳转 `R.drawable`、`R.layout`、`R.id`；图片仅索引路径，不读取像素。 | Neovim 0.12.5 验证了 `drawable-nodpi` PNG 补全和定位，以及[样例](samples/android)的布局与 `@+id` 跳转。 |
 
-**已知限制：** 目前只投影字符串资源，合法的 `R.layout` 和 `R.id` 仍可能被误报。Kotlin 文本变化后会重建 FIR 分析会话；增量文档同步不代表增量语义分析。不要把原型诊断当作构建结果。
+**已知限制：** 仅投影当前模块的字符串、drawable 和 layout 文件、`@+id` 及 `item type="id"`；依赖库资源和其他资源类型仍可能误报。Kotlin 文本变化后会重建 FIR 分析会话；增量文档同步不代表增量语义分析。不要把原型诊断当作构建结果。
 
 ### 待办事项
 
@@ -49,8 +50,9 @@ Android LSP is a local language server built first for **Neovim’s built-in LSP
 | Android XML | Complete `R.string.welcome` in Kotlin or `@string/welcome` in a layout and jump to the XML declaration. Results update on unsaved renames, undo and close. | Static workspace over stdio; [stale R binary filtering](server/src/validation/README.md) verified only on snapshots |
 | Android projects | Import the SDK, classpath and source sets from a trusted build. Distinguish default values, debug overrides and Chinese translations when switching variants. | [Real Gradle models](gradle-import/README.md) and [sequential variant switches](docs/m0.md) |
 | Editor sync | Accept incremental UTF-16 edits over stdio, push versioned diagnostics and restore disk contents when an unsaved document closes. | Standalone LSP client, not full Neovim acceptance |
+| Resource files and IDs | Complete and navigate `R.drawable`, `R.layout` and `R.id`. Image indexing uses paths, not pixels. | Neovim 0.12.5 verified PNG completion and location in `drawable-nodpi`, plus layout and `@+id` navigation in the [sample](samples/android). |
 
-**Known limits:** Only string resources are projected. Valid `R.layout` and `R.id` references can produce false positives. Kotlin text changes rebuild the FIR analysis session; incremental document sync does not imply incremental semantic analysis. Use the build, not prototype diagnostics, as the source of truth.
+**Known limits:** Projection covers local strings, drawable and layout files, `@+id` and `item type="id"`. Library resources and other resource types can still produce false positives. Kotlin text changes rebuild the FIR analysis session; incremental document sync does not imply incremental semantic analysis. Use the build, not prototype diagnostics, as the source of truth.
 
 ### Roadmap
 

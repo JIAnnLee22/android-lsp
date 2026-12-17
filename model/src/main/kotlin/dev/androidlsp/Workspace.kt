@@ -11,6 +11,8 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import java.util.Collections
 
+private val imageExtensions = setOf("png", "webp", "jpg", "jpeg", "gif")
+
 /** Single-threaded workspace. Relative paths are resolved against [root]. */
 class Workspace(val root: Path) {
     private data class Document(val text: String, val version: Int)
@@ -81,7 +83,7 @@ class Workspace(val root: Path) {
     fun diskChanged(path: Path) {
         val pathKey = key(path)
         if (!includes(pathKey) || pathKey in documents) return
-        val text = if (!hasSymlink(pathKey) && Files.isRegularFile(pathKey, NOFOLLOW_LINKS)) readText(pathKey) else null
+        val text = if (!hasSymlink(pathKey) && Files.isRegularFile(pathKey, NOFOLLOW_LINKS)) snapshotText(pathKey) else null
         if (text == null) disk.remove(pathKey) else disk[pathKey] = text
         cached = null
     }
@@ -101,14 +103,21 @@ class Workspace(val root: Path) {
     private fun includes(path: Path): Boolean = when (path.fileName?.toString()?.substringAfterLast('.', "")) {
         "kt" -> inside(path, sources)
         "xml" -> inside(path, resources)
+        in imageExtensions -> isDrawable(path) && inside(path, resources)
         else -> false
     }
+
+    private fun isDrawable(path: Path) = path.parent?.fileName?.toString()?.substringBefore('-') == "drawable"
+
+    // Image targets have a URI and a zero-width definition, never decode their binary payload.
+    private fun snapshotText(path: Path) =
+        if (path.fileName.toString().substringAfterLast('.') in imageExtensions) "" else readText(path)
 
     private fun scan(root: Path) {
         try {
             Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
                 override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
-                    if (attrs.isRegularFile && includes(file)) readText(file)?.let { disk[file] = it }
+                    if (attrs.isRegularFile && includes(file)) snapshotText(file)?.let { disk[file] = it }
                     return CONTINUE
                 }
 
