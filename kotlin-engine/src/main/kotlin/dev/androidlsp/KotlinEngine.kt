@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.createLibraryListForJvm
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.jvm.config.addJavaSourceRoots
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
 import org.jetbrains.kotlin.cli.jvm.config.configureJdkClasspathRoots
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
@@ -40,7 +41,7 @@ class KotlinEngine : AutoCloseable {
         require(kotlin.keys.all { it.isAbsolute }) { "Kotlin source paths must be absolute" }
         val classpath = snapshot.model.classpath.toList()
         require(classpath.all { it.isAbsolute }) { "Classpath paths must be absolute" }
-        val key = HostKey(snapshot.model.variant, classpath.map(::classpathEntry))
+        val key = HostKey(snapshot.model.variant, classpath.map(::classpathEntry), findGeneratedBuildConfig(snapshot.model))
         val canReuse = key.entries.all { it.stamp != null }
         if (canReuse && host?.key == key && sources == kotlin) current?.let { return it }
         current?.retire()
@@ -88,7 +89,11 @@ class KotlinAnalysis internal constructor(
     }
 }
 
-private data class HostKey(val variant: String, val entries: List<ClasspathEntry>)
+private data class HostKey(
+    val variant: String,
+    val entries: List<ClasspathEntry>,
+    val buildConfig: GeneratedBuildConfig?,
+)
 private data class ClasspathEntry(val path: Path, val stamp: ClasspathStamp?)
 private data class ClasspathStamp(val size: Long, val modified: FileTime, val fileKey: Any?)
 
@@ -112,6 +117,8 @@ private class CompilerHost(val key: HostKey) : AutoCloseable {
         val stdlib = File(Unit::class.java.protectionDomain.codeSource.location.toURI())
         addJvmClasspathRoots((key.entries.map { it.path.toFile() } + stdlib).distinct())
         configureJdkClasspathRoots()
+        // K2 accepts an individual Java source file; do not expose sibling generated sources.
+        key.buildConfig?.let { addJavaSourceRoots(listOf(it.path.toFile())) }
     }
     private val disposable = Disposer.newDisposable("android-lsp Kotlin project")
     private val environment = try {

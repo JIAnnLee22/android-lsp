@@ -19,6 +19,8 @@ data class Compilation(
     val resources: List<Path>,
     val classpath: List<Path>,
     val issues: List<String> = emptyList(),
+    /** Current variant's generated source roots from the trusted build model; empty in static mode. */
+    val generatedSources: List<Path> = emptyList(),
 )
 
 data class Snapshot(val model: Compilation, val files: Map<Path, String>)

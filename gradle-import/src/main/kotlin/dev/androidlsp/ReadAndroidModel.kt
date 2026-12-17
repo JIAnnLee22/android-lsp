@@ -78,6 +78,7 @@ internal class ReadAndroidModel(private val variant: String) : BuildAction<Impor
             resources = providers.flatMap { it.resDirectories.orEmpty() }.pathStrings(lastWins = true),
             classpath = classpath.pathStrings(),
             issues = issues,
+            generatedSources = artifact.generatedSourceFolders.pathStrings(),
         )
     }
 
@@ -96,9 +97,10 @@ internal data class ImportedCompilation(
     val resources: List<String>,
     val classpath: List<String>,
     val issues: List<String>,
+    val generatedSources: List<String>,
 ) : Serializable {
     fun toCompilation(): Compilation = Compilation(
         variant, namespace, applicationId, compileSdk, sources.map(Path::of), resources.map(Path::of),
-        classpath.map(Path::of), issues,
+        classpath.map(Path::of), issues, generatedSources.map(Path::of),
     )
 }

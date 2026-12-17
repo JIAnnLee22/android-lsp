@@ -31,6 +31,7 @@ class Workspace(val root: Path) {
             resources = immutableList(model.resources),
             classpath = immutableList(model.classpath),
             issues = immutableList(model.issues),
+            generatedSources = immutableList(model.generatedSources),
         )
         sources = this.model.sources.mapTo(hashSetOf(), ::key)
         resources = this.model.resources.mapTo(hashSetOf(), ::key)

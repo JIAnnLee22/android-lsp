@@ -46,6 +46,7 @@ private fun Compilation.json(path: (Path) -> String): String {
         "sources" to array(sources.map(path)),
         "resources" to array(resources.map(path)),
         "classpath" to array(classpath.map(path)),
+        "generatedSources" to array(generatedSources.map(path)),
         "issues" to array(issues),
     )
     return fields.joinToString(",\n", "{\n", "\n}") { (key, value) -> "  \"$key\": $value" }
